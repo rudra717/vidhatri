@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OrgBrain Agent Builder</title>
+  <meta name="description" content="Query-driven agent chains. One query, many agents, one result.">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+<!-- ═══ TOP NAV ═══ -->
+<nav class="top-nav">
+  <a href="#query" class="nav-logo">
+    <div class="nav-logo-icon">⚡</div>
+    OrgBrain
+  </a>
+  <div class="nav-links">
+    <a href="#query" class="nav-link active" data-screen="query">Query</a>
+    <a href="#tools" class="nav-link" data-screen="tools">Tools</a>
+    <a href="#history" class="nav-link" data-screen="history">History</a>
+    <div class="nav-avatar">👤</div>
+  </div>
+</nav>
+
+<!-- ═══════════════════════════════════════════════════
+     SCREEN 1 — QUERY INTERFACE
+     ═══════════════════════════════════════════════════ -->
+<div id="screen-query" class="screen query-screen active">
+
+  <div class="query-hero">
+    <div class="query-hero-tag">OrgBrain Agent Builder</div>
+    <h1>One query.<br><em>Many agents.<br>One result.</em></h1>
+    <p class="query-hero-sub">Describe the outcome you want. The system picks the right tools, chains them together, and delivers the answer.</p>
+  </div>
+
+  <div class="query-input-wrap">
+    <input
+      type="text"
+      id="query-input"
+      class="query-input"
+      placeholder="Describe what you want to accomplish..."
+      autocomplete="off"
+    >
+    <textarea
+      id="query-context"
+      class="query-context"
+      placeholder="Paste context here — logs, code, data, URLs... (optional)"
+      rows="4"
+    ></textarea>
+    <div id="query-pills" class="query-pills"></div>
+    <div class="run-btn-wrap">
+      <button id="run-btn" class="run-btn" disabled>
+        Run Workflow
+        <span>→</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="query-chips">
+    <button class="query-chip" data-query="Analyze these logs and find root cause" data-context="2024-03-27 04:12:31 ERROR [db-worker-3] OOMKilled: Container exceeded 512Mi memory limit\n2024-03-27 04:12:32 ERROR [db-worker-3] Process killed with signal 9\n2024-03-27 04:12:33 WARN  [api-gateway-7] Lost connection to db-worker pool\n2024-03-27 04:12:34 ERROR [api-gateway-7] CrashLoopBackOff: 3 restarts in 5 min\n2024-03-27 04:12:35 WARN  [auth-service] Rate limit throttling active\n2024-03-27 04:12:36 INFO  [scheduler] Attempting restart of db-worker-3\n2024-03-27 04:12:37 ERROR [redis-cache] Connection timeout to redis-primary\n2024-03-27 04:12:38 WARN  [load-balancer] Health check failing for api-gateway-7">Analyze deployment logs</button>
+    <button class="query-chip" data-query="Run this Python code" data-context="# Check if a number is prime\nnum = 29\nflag = False\nif num == 0 or num == 1:\n    print(num, 'is not a prime number')\nelif num > 1:\n    for i in range(2, num):\n        if (num % i) == 0:\n            flag = True\n            break\n    if flag:\n        print(num, 'is not a prime number')\n    else:\n        print(num, 'is a prime number')">Run Python code</button>
+    <button class="query-chip" data-query="Research machine learning and summarize" data-context="">📚 Research a topic</button>
+    <button class="query-chip" data-query="Translate this to Spanish" data-context="Hello, welcome to our platform. We're glad to have you here. Let us know if you need anything.">🌍 Translate text</button>
+    <button class="query-chip" data-query="Solve these math expressions" data-context="25 * 4 + 100;
+sqrt(144);
+15% of 200;
+2^10;
+sin(pi/2)">🧮 Solve math</button>
+    <button class="query-chip" data-query="Analyze the sentiment of this feedback" data-context="The new dashboard update is amazing and the performance improvements are fantastic! However, the login experience is frustrating and slow. Several users reported crashes and critical errors. Overall the team did a great job but there are some urgent issues to fix.">😊 Analyze sentiment</button>
+    <button class="query-chip" data-query="Fetch this URL and summarize it" data-context="https://jsonplaceholder.typicode.com/posts">Fetch & summarize URL</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+     SCREEN 2 — LIVE EXECUTION
+     ═══════════════════════════════════════════════════ -->
+<div id="screen-execution" class="screen exec-screen">
+
+  <a href="#query" class="exec-back">← Back to query</a>
+
+  <div class="exec-layout">
+    <!-- LEFT: Result Card -->
+    <div>
+      <div class="result-card">
+        <div id="result-status" class="result-status running">
+          <span class="status-dot"></span>Running
+        </div>
+        <div id="result-query-echo" class="result-query-echo"></div>
+        <h2 id="result-heading" class="result-heading">Processing...</h2>
+        <div id="result-body" class="result-body">
+          <p style="color:var(--text-white-3);">Agents are working on your query...</p>
+        </div>
+        <div id="result-sources" class="result-sources"></div>
+        <div id="save-agent-wrap" class="save-agent-wrap" style="display:none;">
+          <button id="save-agent-btn" class="save-agent-btn">💾 Save as Agent</button>
+        </div>
+
+        <!-- Feedback Loop UI -->
+        <div id="feedback-wrap" class="feedback-wrap" style="display:none;">
+          <div class="feedback-title">Did this workflow help?</div>
+          <div class="feedback-actions">
+            <button class="feedback-btn" data-rating="good">
+              <svg viewBox="0 0 24 24"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"></path></svg> Yes
+            </button>
+            <button class="feedback-btn" data-rating="bad">
+              <svg viewBox="0 0 24 24"><path d="M10 15v4a3 3 0 0 0 3 3l4-9V2H5.72a2 2 0 0 0-2 1.7l-1.38 9a2 2 0 0 0 2 2.3zm7-13h3a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-3"></path></svg> No
+            </button>
+          </div>
+          <div id="feedback-msg" class="feedback-msg" style="display:none;"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT: Agent Trace -->
+    <div>
+      <div class="trace-panel">
+        <div class="trace-title">Agent Trace</div>
+        <div id="trace-steps" class="trace-steps"></div>
+        <div class="trace-timing">
+          <span class="trace-timing-label">Total time</span>
+          <span id="trace-timing-val" class="trace-timing-val">...</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+     SCREEN 3 — TOOLS LIBRARY
+     ═══════════════════════════════════════════════════ -->
+<div id="screen-tools" class="screen tools-screen">
+  <div class="tools-container">
+
+    <div class="tools-header">
+      <h1>Tools Library</h1>
+      <button id="register-btn" class="register-btn">+ Register Tool</button>
+    </div>
+
+    <div class="tools-bar">
+      <input
+        type="text"
+        id="tools-search"
+        class="tools-search"
+        placeholder="Search tools..."
+      >
+      <div class="tools-filters">
+        <button class="filter-tab active" data-filter="all">All</button>
+        <button class="filter-tab" data-filter="built-in">Built-in</button>
+        <button class="filter-tab" data-filter="research">Research</button>
+        <button class="filter-tab" data-filter="advanced">Advanced</button>
+        <button class="filter-tab" data-filter="connector">Connectors</button>
+        <button class="filter-tab" data-filter="agent">Agents</button>
+        <button class="filter-tab" data-filter="custom">Custom</button>
+      </div>
+    </div>
+
+    <div id="tools-grid" class="tools-grid"></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+     SCREEN 4 — RUN HISTORY
+     ═══════════════════════════════════════════════════ -->
+<div id="screen-history" class="screen history-screen">
+  <div class="history-container">
+    <div class="history-header">
+      <h1>Run History</h1>
+      <span class="history-count"></span>
+    </div>
+    <div id="history-content"></div>
+  </div>
+</div>
+
+<!-- ═══ REGISTER TOOL MODAL ═══ -->
+<div id="modal-overlay" class="modal-overlay">
+  <div class="modal">
+    <h2>Register a Custom Tool</h2>
+    <div class="modal-field">
+      <label class="modal-label" for="tool-name-input">Tool Name</label>
+      <input id="tool-name-input" class="modal-input" placeholder="e.g. datadog_fetcher" type="text">
+    </div>
+    <div class="modal-field">
+      <label class="modal-label" for="tool-desc-input">Description</label>
+      <input id="tool-desc-input" class="modal-input" placeholder="What does this tool do?" type="text">
+    </div>
+    <div class="modal-field">
+      <label class="modal-label" for="tool-endpoint-input">API Endpoint</label>
+      <input id="tool-endpoint-input" class="modal-input" placeholder="https://api.example.com/v1/tool" type="url">
+    </div>
+    <div class="modal-actions">
+      <button id="modal-cancel" class="modal-cancel">Cancel</button>
+      <button id="modal-submit" class="modal-submit">Register Tool</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ SCRIPTS ═══ -->
+<script src="js/tools.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/history.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/app.js"></script>
+
+</body>
+</html>
